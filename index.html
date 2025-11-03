@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Speed Reading Practice - History Learning System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables for easy theme changing */
+        :root {
+            --primary-color: #2c3e50; /* Dark Blue */
+            --secondary-color: #ff9800; /* Vibrant Orange (highlight) */
+            --background-color: #f4f7f6; /* Light Gray background */
+            --card-background: #ffffff; /* Card/container background */
+            --text-color: #333333;
+            --success-color: #4caf50; /* Green for success */
+            --error-color: #f44336; /* Red for error */
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px 10px; 
+            line-height: 1.6;
+        }
+
+        /* 📱 Main Responsive Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        /* 📝 Encabezado Personalizado */
+        .header-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .header-info h1 {
+            color: var(--primary-color);
+            margin: 0 0 5px 0;
+            font-size: 1.8em; 
+        }
+
+        .header-info p {
+            margin: 2px 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        h2 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            font-size: 1.4em;
+        }
+        
+        /* ⚙️ Controls Area */
+        .controls-bar, .speed-controls, .selectors-group {
+            display: flex;
+            flex-direction: column; 
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .selectors-group {
+            flex-direction: column;
+        }
+        
+        .speed-controls {
+            flex-direction: row; 
+            flex-wrap: wrap; 
+            justify-content: space-between;
+        }
+        
+        /* Buttons and Selectors Styles */
+        button, select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            flex-grow: 1; 
+            min-width: 100px; 
+        }
+
+        select {
+            background-color: #ecf0f1;
+            border: 1px solid #ccc;
+            color: var(--text-color);
+        }
+
+        .speed-controls button {
+            background-color: #bdc3c7;
+            color: var(--primary-color);
+        }
+        
+        .speed-controls button:hover {
+            background-color: #95a5a6;
+        }
+
+        #start-stop-reading {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            margin-top: 10px;
+        }
+
+        #finish-reading {
+            background-color: var(--error-color);
+            color: #ffffff;
+        }
+        
+        /* Disabled button style */
+        button:disabled {
+            background-color: #cccccc !important;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* 📚 Reading Area */
+        #reading-area {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background-color: #f9f9f9;
+            margin-top: 20px;
+            text-align: justify;
+            max-height: 400px; 
+            overflow-y: auto; 
+        }
+
+        #story-text p {
+            font-size: 1.1em;
+            text-indent: 20px; /* Indent first line of paragraph for classic look */
+            margin-top: 0;
+            margin-bottom: 1em; /* Space between paragraphs */
+        }
+        
+        /* Word Highlighting in WPM mode */
+        .highlight {
+            color: var(--error-color); 
+            font-weight: bold;
+            font-size: 1.2em; 
+            transition: color 0.1s;
+        }
+
+        /* ⏱️ Timer and Date Display */
+        #timer-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        #timer {
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        /* ❓ Quiz Area */
+        #quiz-container {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background-color: #e8f5e9; 
+        }
+
+        .quiz-question {
+            margin-bottom: 15px;
+        }
+
+        .quiz-question input[type="text"] {
+            width: 95%; 
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+        
+        .feedback-text {
+            display: block;
+            color: var(--error-color);
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        #quiz-result h4 {
+            color: var(--primary-color);
+            margin-top: 15px;
+            font-size: 1.3em;
+        }
+
+        #quiz-result ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        #quiz-result li {
+            background-color: #e0f2f1;
+            margin-bottom: 5px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        /* Adjustments for larger screens (Tablets/Desktop) */
+        @media (min-width: 600px) {
+            .controls-bar {
+                flex-direction: row; 
+                justify-content: space-between;
+            }
+            
+            .speed-controls {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                gap: 15px;
+            }
+            
+            .selectors-group {
+                flex-direction: row;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="header-info">
+            <h1>History Learning System</h1>
+            <p>Teacher: **María Edelmira Barraza**</p>
+            <p>Sistema creado por: **J Alberto Guardado**</p>
+        </div>
+        
+        <div id="timer-display">
+            <span id="datetime"></span>
+            <span id="timer">00:00:00</span>
+        </div>
+
+        <div class="selectors-group">
+            <select id="topic-selector">
+                <option value="default" disabled selected>Choose a Topic</option>
+                <option value="fairytales">Fairy Tales</option>
+                <option value="mythology">Mythology</option>
+                <option value="biographies">Biographies</option>
+            </select>
+            
+            <select id="story-selector" disabled>
+                <option value="default" disabled selected>Choose a Story</option>
+                </select>
+        </div>
+
+        <h2>Reading Speed (WPM)</h2>
+        <div class="speed-controls">
+            <button data-wpm="150">150 WPM</button>
+            <button data-wpm="250">250 WPM</button>
+            <button data-wpm="350">350 WPM</button>
+            <button data-wpm="450">450 WPM</button>
+            <button data-wpm="550">550 WPM</button>
+        </div>
+        
+        <div class="controls-bar">
+            <button id="start-stop-reading" data-action="start" disabled>Select Speed</button>
+            <button id="finish-reading" class="hidden">Finish Reading & Take Quiz</button>
+        </div>
+
+        <div id="reading-area" class="hidden">
+            <h2 id="story-title"></h2>
+            <div id="story-text">
+                <p>Select a topic and a story above to begin.</p>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="hidden">
+            <h2>❓ Comprehension Quiz</h2>
+            <div id="quiz-questions">
+                </div>
+            
+            <button id="submit-quiz">Check Results</button>
+            
+            <div id="quiz-result">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- EXTENDED STORIES AND QUIZZES DATABASE (Mantenida sin cambios de la última versión) ---
+        const STORIES_DATA = {
+            fairytales: [
+                {
+                    id: 'piggs',
+                    title: 'The Three Little Pigs', 
+                    text: 'Once upon a time there were three little pigs who lived with their mother in a cozy cottage near a vast forest. When they were old enough to venture out on their own, their mother kissed them goodbye and sent them into the world to seek their fortunes. The first pig was a lover of leisure and decided to build his house with straw, believing it was the fastest and easiest way to secure shelter, allowing him more time for play. The second pig, slightly more diligent, chose to build his house out of sticks. It took him a little longer than his brother, but he was still keen to finish quickly so he could enjoy his afternoon. The third pig, however, was wise and knew the forest held danger. He spent many days hauling bricks and mortar, carefully constructing a house of bricks that would be strong and safe.\n\nSoon enough, a Big Bad Wolf, renowned for his appetite for pork, discovered the first pig’s flimsy home. "Little pig, little pig, let me come in!" cried the wolf. When the pig refused, the wolf made good on his threat: "Then I\'ll huff and I\'ll puff and I\'ll blow your house down!" And with a great gust of wind, the straw house was flattened. The terrified pig ran straight to his second brother\'s house. The wolf followed swiftly. He repeated his demands and, with a powerful huff and puff, he managed to dismantle the stick house as well. Both frightened pigs raced to the strong house of their brick-laying brother.\n\nThe wolf, furious and determined, arrived at the brick house. He huffed and he puffed and he huffed and he puffed with all his might, but the sturdy walls did not budge. After several failed attempts, the clever wolf decided on a sneaky tactic: he would climb onto the roof and slide down the chimney. However, the wise third pig had foreseen this possibility. He quickly hung a large pot of boiling water over the fire in the hearth. When the wolf descended the chimney, he fell directly into the scalding water. With a loud howl, the burned wolf shot back up the chimney and ran away, never to bother the clever pigs again. The three little pigs lived together safely and happily ever after in the strong brick house.',
+                    quiz: [
+                        { question: 'What material did the first pig use?', answer: 'Straw' },
+                        { question: 'What did the third pig hang over the fire?', answer: 'Pot of boiling water' }
+                    ]
+                },
+                {
+                    id: 'redhood',
+                    title: 'Little Red Riding Hood',
+                    text: 'In a quaint village nestled beside a dense forest lived a sweet young girl known to everyone as Little Red Riding Hood, because she always wore a beautiful red cloak given to her by her beloved grandmother. One morning, her mother prepared a basket filled with cake and wine and asked her daughter to take it to her grandmother, who was feeling unwell and lived deep inside the woods. Her mother cautioned her sternly: "Stay on the path, speak to no one, and do not stop for anything." Little Red Riding Hood promised to be obedient, took the basket, and started her journey.\n\nAs she strolled through the forest, enjoying the sights and sounds, a sly wolf emerged from the trees. He greeted her with false kindness and asked where she was going. Forgetting her mother\'s vital warning, she cheerfully told him about her grandmother\'s cottage and how ill she was. The wolf then suggested, "Why don\'t you pick some of those beautiful wildflowers you see? Your grandmother would love them." While the naive girl busied herself gathering the prettiest flowers, the wolf took the shortest, quickest route straight to the cottage.\n\nUpon arriving, the wolf knocked softly and disguised his deep voice, calling out, "It is I, Little Red Riding Hood!" The ailing grandmother, suspecting nothing, told her to pull the latch to open the door. The wolf did so, burst in, and without a second thought, swallowed the grandmother whole! He then quickly dressed in her cap and nightgown, jumped into bed, and pulled the covers over his face, waiting patiently for the girl to arrive. When Little Red Riding Hood finally reached the cottage, she found the door ajar and the house suspiciously dark...',
+                    quiz: [
+                        { question: 'What item of clothing made her famous?', answer: 'Red cloak' },
+                        { question: 'What did the wolf do to the grandmother?', answer: 'Swallowed her' }
+                    ]
+                },
+                {
+                    id: 'beautyandbeast',
+                    title: 'Beauty and the Beast',
+                    text: 'In a distant, sun-drenched land, there lived a wealthy merchant who sadly lost his wife. He raised his three daughters alone: the two eldest were spoiled, selfish, and obsessed with wealth, but the youngest, named Belle (meaning Beauty), was kind, humble, and loved nothing more than reading books. Belle brought light and warmth to their home. When the family lost their fortune, the merchant had to travel far to save his business. He asked his daughters what they wanted as a gift upon his return. The elder sisters demanded jewels and fine gowns. Belle simply asked for one beautiful rose.\n\nThe merchant’s business trip was a failure. On his journey home, he became hopelessly lost in a fierce snowstorm. He stumbled upon a colossal, dark, and seemingly abandoned castle. Seeking refuge, he entered and found a warm fire and a meal mysteriously laid out for him. As he left the next morning, he remembered Belle\'s simple request. He saw a garden blooming with roses, and plucked the loveliest one. This act enraged the owner of the castle: a hideous and terrifying Beast. The Beast captured the merchant, stating he must die for stealing. The merchant begged to see his daughters one last time.\n\nThe Beast agreed, but only if one of his daughters volunteered to take his place permanently. Belle, hearing her father\'s tearful tale, bravely rode back and offered her life for his. The Beast accepted. To Belle\'s surprise, the Beast treated her not as a prisoner, but as a guest, providing her with the finest clothes, food, and a magnificent library. Slowly, she began to see past his monstrous exterior to the gentle, wounded soul beneath. However, the Beast was under a magical curse that could only be broken if a woman truly fell in love with him before the last petal of an enchanted rose fell. Every night, the Beast would ask the same desperate question: "Will you marry me?". And every night, Belle would refuse. When the Beast allowed Belle to visit her dying father, she promised to return. Upon her return, she found the Beast dying of heartbreak. Confessing her true love, the curse was broken, and he transformed back into a handsome prince. The two married and lived a life filled with love, kindness, and books.',
+                    quiz: [
+                        { question: 'What did Belle ask her father to bring her?', answer: 'A rose' },
+                        { question: 'How many daughters did the merchant have?', answer: 'Three' },
+                        { question: 'What question did the Beast ask Belle every night?', answer: 'Will you marry me' }
+                    ]
+                }
+            ],
+            mythology: [
+                {
+                    id: 'icarus',
+                    title: 'Icarus and Daedalus',
+                    text: 'Daedalus, the brilliant architect, inventor, and craftsman, was renowned throughout ancient Greece for his cleverness, having even constructed the infamous Labyrinth for King Minos of Crete. However, after helping the hero Theseus escape the maze, Daedalus and his young son, Icarus, found themselves imprisoned by the angry King Minos in a high tower on the very island of Crete. Minos ensured all sea routes were heavily guarded, leaving the sky as the only avenue of escape.\n\nDesperate for freedom, Daedalus used his ingenuity. He gathered countless sea-gull feathers, patiently securing the small ones with linen thread and the larger, stronger ones with beeswax, eventually crafting two pairs of magnificent, lightweight wings. Before making their final escape, Daedalus issued a solemn, crucial warning to his son. He said, "Icarus, my son, fly a middle course. Do not fly too low, or the damp sea spray will make the feathers heavy and waterlogged, causing you to fall. But more importantly, do not fly too high, or the intense heat of the sun will melt the wax that binds these wings together." He attached the wings to Icarus and then to himself, and they took flight, leaving the prison tower behind.\n\nInitially, the flight was successful. But Icarus, overcome by the sheer, exhilarating joy of soaring through the vast open sky, forgot his father\'s grave advice. In a moment of youthful hubris and excitement, he ascended higher and higher, aiming arrogantly for the bright heavens. Soon, the immense heat from the blazing sun began to soften and melt the wax holding his feathers. As the wax turned to liquid, the feathers detached one by one. Icarus flapped his arms frantically, but they only struck empty air. He cried out for his father, plunging into the deep blue sea far below. The deep waters swallowed him whole, and that part of the Mediterranean Sea was forever named the Icarian Sea in memory of the boy who flew too close to the sun.',
+                    quiz: [
+                        { question: 'What were the wings made of?', answer: 'Feathers and wax' },
+                        { question: 'What was the father\'s name?', answer: 'Daedalus' }
+                    ]
+                },
+                {
+                    id: 'pandora',
+                    title: 'Pandora\'s Box',
+                    text: 'According to Greek myth, Pandora was the first mortal woman, created by the gods as a masterpiece of beauty and skill, but also as a punishment for mankind. After Prometheus stole fire from the heavens to give to humans, Zeus, the king of the gods, sought revenge. He ordered Hephaestus to mold Pandora from earth and water, and each god endowed her with a gift: Aphrodite gave her beauty, Hermes gave her cunning and persuasion, and critically, a natural, strong curiosity. Zeus then presented her as a bride to Epimetheus, the brother of Prometheus, who foolishly accepted her despite his brother\'s severe warnings against accepting any gift from Zeus.\n\nAs a wedding present, Zeus gave Pandora a magnificent, ornate box (which was historically a large storage jar, or *pithos*), with one strict command: **Never open it**. The box, Zeus claimed, contained treasures too valuable for human eyes. However, the overpowering curiosity that Hermes had instilled in her proved to be Pandora\'s downfall. Day after day, the mystery of the forbidden box consumed her thoughts. She wondered what treasures or secrets it held. She paced, she shook the box, and finally, one fateful day, her resolve crumbled. Unable to resist the powerful temptation any longer, she carefully lifted the heavy lid, just a crack.\n\nIn that instant, a terrifying, malicious torrent of all the world\'s evils, plagues, sickness, sorrow, old age, and despair flew out and scattered across the Earth, forever dooming humanity to suffering. Horrified by what she had unleashed, Pandora quickly slammed the lid shut. Too late, she had released all the miseries. Yet, when she cautiously opened the jar again, she noticed one final, small spirit fluttering inside: the spirit of **Hope**. Zeus had ensured that even in the face of universal suffering, humanity would always possess Hope to sustain them through their trials. The myth serves as an explanation for the existence of evil in the world, and why the strength of hope is so essential to the human condition.',
+                    quiz: [
+                        { question: 'Who was the first woman?', answer: 'Pandora' },
+                        { question: 'What spirit remained trapped in the box?', answer: 'Hope' }
+                    ]
+                }
+            ],
+            biographies: [
+                {
+                    id: 'curie',
+                    title: 'Marie Curie',
+                    text: 'Marie Curie, originally named Maria Skłodowska, was born in Warsaw, Poland, in 1867. Despite facing significant hurdles, she persevered. In 1891, she moved to Paris, where she enrolled at the Sorbonne and pursued degrees in physics and mathematical sciences. It was there she met and married Pierre Curie, a dedicated fellow scientist. Their collaborative work began by investigating the mysterious radiation emitted by uranium, first discovered by Henri Becquerel.\n\nTheir groundbreaking research led to the revolutionary concept of **radioactivity** itself and, after laborious effort, the isolation and discovery of two entirely new elements: **polonium**, named in honor of Marie’s homeland, and **radium**. Their joint efforts earned them the 1903 Nobel Prize in Physics, making Marie the first woman to ever receive the award. Following Pierre’s tragic death in 1906, Marie continued her work single-handedly. She went on to purify radium metal, leading to her second award: the 1911 Nobel Prize in Chemistry, making her the first person and only woman to win Nobel Prizes in two different scientific fields.\n\nDuring World War I, she recognized the urgent need for medical diagnostics near the battlefront. Marie personally developed mobile X-ray units, affectionately known as "petites Curies," which dramatically improved the diagnosis and treatment of wounded soldiers. Her contributions permanently reshaped physics and medicine, particularly in the field of cancer therapy. Tragically, her prolonged, unprotected exposure to radiation ultimately caused her death in 1934 from aplastic anemia. Her notebooks remain highly radioactive, a solemn testament to her dedication to science.',
+                    quiz: [
+                        { question: 'What two elements did Marie and Pierre discover?', answer: 'Polonium and radium' },
+                        { question: 'How many Nobel Prizes did Marie Curie win?', answer: 'Two' }
+                    ]
+                },
+                {
+                    id: 'davinci',
+                    title: 'Leonardo da Vinci',
+                    text: 'Leonardo da Vinci, born in 1452 in the Tuscan town of Vinci, Italy, epitomizes the "Renaissance Man" more than any other figure in history. He was a polymath of staggering talent: a painter, sculptor, architect, musician, scientist, engineer, inventor, and philosopher. His work represents the pinnacle of the Humanist ideal that valued human potential and curiosity across all disciplines.\n\nHis artistic legacy is secured by masterpieces like the **Mona Lisa**, famous for its enigmatic smile and masterful use of *sfumato* (blending tones), and **The Last Supper**, a monumental fresco known for its dramatic psychological intensity. However, his genius extended far beyond the canvas. Da Vinci kept thousands of meticulously detailed notebook pages, written in his characteristic mirrored script, which contain observations on virtually every subject imaginable: human anatomy, botany, hydraulics, geology, and optics. He designed conceptual inventions that included prototypes for a helicopter (his "aerial screw"), a military tank, a diving suit, and advanced automated looms. He viewed art and science not as separate fields, but as two parts of a single quest for truth and understanding. His scientific method informed his art, allowing him to render the natural world with unprecedented realism and emotional depth. He spent his final years in France, serving King Francis I, but his intellectual legacy continues to influence thinkers globally.',
+                    quiz: [
+                        { question: 'What are two of his famous paintings?', answer: 'Mona Lisa and The Last Supper' },
+                        { question: 'Of what era is he the ultimate example?', answer: 'Renaissance' }
+                    ]
+                },
+                {
+                    id: 'einstein',
+                    title: 'Albert Einstein',
+                    text: 'Albert Einstein (1879–1955) was a German-born theoretical physicist recognized as one of the most influential physicists of all time. His legacy is founded on two revolutionary pillars: the theory of relativity and his contribution to quantum mechanics. He first rose to prominence in 1905, his "Annus Mirabilis" (Miracle Year), when he published four seminal papers that dramatically reshaped the understanding of space, time, mass, and energy. These papers included the theory of the photoelectric effect, the explanation of Brownian motion, and the special theory of relativity.\n\nSpecial relativity introduced the groundbreaking idea that the laws of physics are the same for all non-accelerating observers and that the speed of light is constant. This theory also yielded the world\'s most famous equation: the mass–energy equivalence formula, **$E = mc^2$**. Later, his general theory of relativity described gravity not as a force, but as a curvature in the fabric of spacetime caused by mass and energy. Although he is most famous for relativity, he actually won the 1921 Nobel Prize in Physics for his work on the **photoelectric effect**, which provided a critical foundation for quantum theory.\n\nBeyond science, Einstein was a lifelong humanitarian, a fervent proponent of peace, and an advocate for civil rights. Fleeing Nazi Germany in 1933, he settled in the United States and continued his search for a unified field theory until his death.',
+                    quiz: [
+                        { question: 'What is Einstein\'s most famous equation?', answer: 'E=mc^2' },
+                        { question: 'For what discovery did he win the Nobel Prize?', answer: 'Photoelectric effect' }
+                    ]
+                },
+                {
+                    id: 'mandela',
+                    title: 'Nelson Mandela',
+                    text: 'Nelson Rolihlahla Mandela (1918–2013) was a South African anti-apartheid revolutionary, political leader, and philanthropist who became a global icon of democracy and social justice. He initially worked as a lawyer and was a co-founder of the African National Congress (ANC) Youth League. He spent decades advocating non-violent resistance against South Africa\'s system of institutionalized racial segregation, known as **Apartheid**.\n\nFollowing the 1960 Sharpeville massacre, Mandela abandoned non-violence and co-founded the militant wing of the ANC, Umkhonto we Sizwe. This led to his 1964 arrest and conviction for conspiracy to overthrow the state. He spent a staggering **27 years** in prison, primarily on Robben Island, where he became the world\'s most famous political prisoner and a symbol of the anti-apartheid struggle.\n\nReleased in 1990 by President F.W. de Klerk amid international pressure, Mandela immediately focused on leading the transition to a multi-racial democracy. Working closely with de Klerk, they negotiated the end of apartheid, a joint effort that earned them the Nobel Peace Prize in 1993. In 1994, Mandela was elected the first black President of South Africa in the country\'s first fully representative democratic election. His presidency focused on truth and reconciliation, setting a powerful precedent for healing national wounds rather than seeking retribution.',
+                    quiz: [
+                        { question: 'In which country did Nelson Mandela serve as President?', answer: 'South Africa' },
+                        { question: 'How many years did he spend in prison?', answer: '27' }
+                    ]
+                },
+                {
+                    id: 'lutherking',
+                    title: 'Martin Luther King Jr.',
+                    text: 'Martin Luther King Jr. (1929–1968) was an American Baptist minister and activist who rose to prominence as the most visible spokesperson and leader in the American Civil Rights Movement from 1955 until his assassination in 1968. He was a champion of racial equality and social justice, advocating for change through nonviolence and civil disobedience, inspired deeply by his Christian faith and the successful nonviolent activism of Mahatma Gandhi.\n\nHis leadership first gained national attention during the pivotal **Montgomery Bus Boycott** of 1955-1956, a sustained protest against racial segregation on the public transit system. He then co-founded and served as the first president of the Southern Christian Leadership Conference (SCLC), an organization dedicated to advancing civil rights throughout the South. King organized and led numerous nonviolent protests, including the famous 1963 March on Washington for Jobs and Freedom. It was at this event that he delivered his iconic and powerful "I Have a Dream" speech, articulating his vision for a society free of racial prejudice.\n\nHis tireless work resulted in monumental legislative changes, including the Civil Rights Act of 1964 and the Voting Rights Act of 1965. For his efforts in combating racial inequality through nonviolent means, he was awarded the Nobel Peace Prize in 1964. Tragically, King was assassinated in Memphis, Tennessee, in 1968, but his legacy continues to shape the global struggle for equality and human rights.',
+                    quiz: [
+                        { question: 'What was the famous speech he delivered in 1963?', answer: 'I Have a Dream' },
+                        { question: 'What major protest did he lead in 1955?', answer: 'Montgomery Bus Boycott' }
+                    ]
+                },
+                {
+                    id: 'gandhi',
+                    title: 'Mahatma Gandhi',
+                    text: 'Mohandas Karamchand Gandhi (1869–1948) was an Indian lawyer, anti-colonial nationalist, and political ethicist, globally recognized for his pivotal role in India\'s successful struggle for independence from British Rule. He developed a philosophy of nonviolent resistance, which he termed **Satyagraha** (meaning "truth force"). This principle advocated achieving political goals not through physical force, but through civil disobedience, peaceful protest, and moral conviction. His methods profoundly influenced 20th-century freedom and civil rights movements worldwide, inspiring leaders like Martin Luther King Jr. and Nelson Mandela.\n\nBorn in India, Gandhi trained as a barrister in London and first employed his nonviolent tactics while advocating for the civil rights of Indian communities in South Africa. Upon returning to India in 1915, he took leadership of the Indian independence movement. One of his most defining moments was the **Salt March** (or Salt Satyagraha) in 1930, a 240-mile walk to the sea to illegally produce salt, challenging the British monopoly on salt production. This act of peaceful defiance galvanized the nation and drew massive international attention to the movement.\n\nDespite decades of struggle, imprisonment, and internal conflict, Gandhi successfully led India to independence in 1947. He is officially honored in India as the **Father of the Nation**. Tragically, he was assassinated in 1948, but his enduring principles of non-violence and peaceful resistance continue to offer a powerful model for social and political change globally.',
+                    quiz: [
+                        { question: 'What is the name of his nonviolent resistance principle?', answer: 'Satyagraha' },
+                        { question: 'What famous march did he lead in 1930?', answer: 'Salt March' }
+                    ]
+                },
+                {
+                    id: 'frida',
+                    title: 'Frida Kahlo',
+                    text: 'Magdalena Carmen Frida Kahlo y Calderón (1907–1954) was a Mexican painter known globally for her self-portraits, which are often characterized by their intensely emotional color palette and raw, uncompromising depiction of her personal reality. Her work fuses elements of Mexican folk culture with Surrealism, though she herself denied being a Surrealist, insisting she painted her own reality, not dreams.\n\nKahlo\'s art is inseparable from her life, which was marked by chronic pain and medical adversity. At the age of six, she contracted polio, leaving her leg permanently damaged. More devastatingly, at age 18, she suffered a severe bus accident that fractured her spine and pelvis, resulting in decades of complicated medical procedures and surgeries. During her recovery, confined to bed, she began to paint self-portraits using a mirror fixed above her. These portraits became her primary subject matter, exploring complex themes of identity, the human body, suffering, fertility, and post-colonial Mexican culture.\n\nHer marriage to the famous Mexican muralist Diego Rivera was also central to her life and art, marked by passion and turbulence. Kahlo became an active participant in the post-revolutionary Mexican cultural scene, embracing the *Mexicanidad* movement. Today, she is not only celebrated as one of the most important artists of the 20th century, with works like **The Two Fridas** (1939) defining her legacy, but she is also a powerful cultural icon for feminism, the LGBTQ+ community, and Chicanos worldwide.',
+                    quiz: [
+                        { question: 'What country was Frida Kahlo from?', answer: 'Mexico' },
+                        { question: 'What type of art are her paintings often associated with?', answer: 'Surrealism' }
+                    ]
+                },
+                {
+                    id: 'newton',
+                    title: 'Isaac Newton',
+                    text: 'Sir Isaac Newton (1643–1727) was an English mathematician, physicist, astronomer, alchemist, and theologian, whose work fundamentally shaped the modern understanding of the physical world. He is universally regarded as one of the most influential scientists of all time, largely due to his magnum opus, **Philosophiæ Naturalis Principia Mathematica**, published in 1687.\n\nIn the *Principia*, Newton formulated the three **Laws of Motion**, which describe the relationship between a body and the forces acting upon it. More famously, he developed the law of **Universal Gravitation**, which states that every mass attracts every other mass with a force directly proportional to the product of their masses and inversely proportional to the square of the distance between their centers. The well-known anecdote about an apple falling from a tree is said to have inspired his realization of this universal law.\n\nNewton’s contributions also extended to optics. He was the first to realize that white light is composed of a spectrum of colors, which he demonstrated using a prism. Furthermore, independently of German mathematician Gottfried Leibniz, Newton developed **Calculus**, a major branch of mathematics that provides the tools necessary to analyze change in modern science and engineering. His scientific work marked the culmination of the Scientific Revolution and laid the foundation for the entire field of classical mechanics that would dominate physics for the next two centuries.',
+                    quiz: [
+                        { question: 'What phenomenon was supposedly inspired by the falling apple?', answer: 'Universal gravitation' },
+                        { question: 'What branch of mathematics did he develop?', answer: 'Calculus' }
+                    ]
+                },
+                {
+                    id: 'mozart',
+                    title: 'Wolfgang Amadeus Mozart',
+                    text: 'Wolfgang Amadeus Mozart (1756–1791) was an Austrian composer of the Classical period, widely considered one of the greatest musical geniuses in history. Born in Salzburg, he exhibited prodigious musical talent from the age of four, composing small pieces and displaying remarkable skill on the keyboard and violin. He began touring Europe with his family by age six, performing for royalty and the elite.\n\nDuring his brief life of 35 years, Mozart composed over 600 works, encompassing every genre of his time, including symphonies, concertos, chamber music, choral pieces, and operas. His work is celebrated for its melodic beauty, structural harmony, and emotional depth. Among his most cherished compositions are the operas **The Magic Flute** and **The Marriage of Figaro**, the powerful **Symphony No. 40**, and his numerous piano concertos.\n\nDespite his professional success and fame, Mozart often struggled financially, partly due to poor money management and a changing musical market. He spent his final year in ill health but composed vigorously until the end. His final, and arguably most mysterious, composition was the **Requiem Mass in D minor**, which was famously left unfinished at the time of his death. His music remains a cornerstone of the Western classical repertoire, known for its timeless brilliance and technical perfection.',
+                    quiz: [
+                        { question: 'What music period is Mozart associated with?', answer: 'Classical' },
+                        { question: 'What was the name of his final, unfinished composition?', answer: 'Requiem' }
+                    ]
+                },
+                {
+                    id: 'copernicus',
+                    title: 'Nicolaus Copernicus',
+                    text: 'Nicolaus Copernicus (1473–1543) was a Renaissance astronomer and mathematician from Royal Prussia, whose work ignited one of the most profound revolutions in human thought. Before Copernicus, the prevailing view of the universe for over a thousand years was the **Geocentric** model, largely based on the work of Ptolemy, which placed the Earth motionlessly at the center of the universe.\n\nCopernicus, through meticulous astronomical observation and complex mathematical calculations, formulated a radically different model: **Heliocentrism**. His model correctly proposed that the **Sun**, not the Earth, was the stationary center of the solar system, and that the Earth, along with the other planets, revolved around it. This concept was detailed in his monumental work, **De revolutionibus orbium coelestium**, which was published just before his death, minimizing the public and ecclesiastical backlash he feared.\n\nHis heliocentric model dramatically simplified the calculation of planetary movements, providing a far more elegant explanation than the complex epicycles required by the Geocentric theory. This work was a foundational moment of the **Scientific Revolution**, opening the door for later giants like Galileo Galilei, who provided observational proof, and Johannes Kepler, who refined the laws of planetary motion. Copernicus’s boldness in replacing a long-held view with one based on observation and mathematics permanently changed humanity\'s place in the cosmos.',
+                    quiz: [
+                        { question: 'What is the name of the model that puts the Sun at the center?', answer: 'Heliocentrism' },
+                        { question: 'What kind of model was accepted before Copernicus?', answer: 'Geocentric' }
+                    ]
+                },
+                {
+                    id: 'pablo_picasso',
+                    title: 'Pablo Picasso',
+                    text: 'Pablo Ruiz Picasso (1881–1973) was a Spanish painter, sculptor, printmaker, ceramicist, and stage designer, considered the most influential artist of the 20th century. Having spent most of his adult life in France, Picasso\'s artistic output was characterized by an astonishing prolificacy and continuous reinvention, leading art historians to categorize his career into distinct "periods," such as the melancholy **Blue Period** and the cheerful **Rose Period**.\n\nHis most radical contribution was the co-founding of **Cubism** alongside Georges Braque. Cubism was a revolutionary art movement that rejected the traditional idea that art should imitate nature. Instead, it showed objects from multiple viewpoints simultaneously, breaking them down into geometric forms. Beyond painting, Picasso was a pioneer in sculpture, credited with the invention of constructed sculpture, and was among the first to use collage as a fine art form.\n\nThroughout his life, Picasso was deeply affected by political turmoil. His most famous and powerful painting, **Guernica** (1937), is an enormous black, white, and gray canvas that serves as a dramatic, non-realistic anti-war statement, depicting the bombing of the Basque town of Guernica during the Spanish Civil War. Picasso’s revolutionary vision shattered artistic conventions, permanently altering the course of modern art and inspiring generations of artists who followed.',
+                    quiz: [
+                        { question: 'What art movement did he co-found?', answer: 'Cubism' },
+                        { question: 'What is the name of his famous anti-war painting?', answer: 'Guernica' }
+                    ]
+                },
+                {
+                    id: 'teslac',
+                    title: 'Nikola Tesla',
+                    text: 'Nikola Tesla (1856–1943) was a Serbian-American inventor, electrical engineer, mechanical engineer, and futurist whose contributions to the fields of electricity and magnetism were instrumental in ushering in the Second Industrial Revolution. Educated in engineering and physics, Tesla worked briefly for Thomas Edison’s company but quickly diverged from Edison’s reliance on direct current (DC) power.\n\nTesla’s greatest contribution was his work on the **alternating current (AC) electrical system**, which he believed was superior to DC because AC could be transmitted over long distances much more efficiently using transformers. This led to the famous **"War of Currents,"** where Tesla, backed by George Westinghouse, fiercely competed against Edison’s DC system. Tesla’s victory in this war paved the way for the global power grids we use today, symbolized by the first major AC power plant built at Niagara Falls, based on Tesla\'s designs.\n\nHis inventive genius produced numerous other pivotal creations, including the **Tesla Coil** (still used in radio technology) and fundamental concepts in wireless communication, X-rays, remote control, and robotics. Though many of his more radical visions remained theoretical or undeveloped due to lack of funding, his brilliance as an electrical engineer is unquestionable. Despite dying in relative obscurity and financial distress, his name has become synonymous with visionary electrical innovation.',
+                    quiz: [
+                        { question: 'What electrical system is Tesla best known for developing?', answer: 'Alternating Current (AC)' },
+                        { question: 'What famous inventor was his rival in the "War of Currents"?', answer: 'Thomas Edison' }
+                    ]
+                },
+                {
+                    id: 'afrank',
+                    title: 'Anne Frank',
+                    text: 'Annelies Marie "Anne" Frank (1929–1945) was a German-Dutch diarist who gained worldwide posthumous fame after the publication of her wartime diary. Born in Frankfurt, Germany, her family emigrated to Amsterdam in 1934 to escape the rising anti-Jewish persecution of the Nazi regime. Following the German occupation of the Netherlands in 1940, life for Jewish people became increasingly restricted and perilous.\n\nOn her 13th birthday, shortly before the family was forced into hiding, Anne received a blank autograph book that she decided to use as a diary, which she nicknamed "Kitty." In July 1942, the Frank family, along with four others, went into hiding in a secret annex (*Achterhuis*) behind her father Otto Frank’s office building. For two years, Anne recorded her experiences, detailing the tension, fear, boredom, and hope of life in confinement, offering profound, insightful, and often humorous observations on human nature and the war.\n\nTragically, in August 1944, the hiding place was discovered by the Gestapo. The Frank family was arrested and deported to concentration camps. Anne died of typhus in the Bergen-Belsen camp in early 1945, just weeks before the camp\'s liberation. Only her father, Otto, survived the Holocaust. He returned to Amsterdam, found her diary, and fulfilled her desire to become a published writer. **The Diary of a Young Girl** is now one of the world\'s most widely read books, providing a uniquely personal and moving testament to the persecution of the Holocaust.',
+                    quiz: [
+                        { question: 'What is the name of her famous diary?', answer: 'The Diary of a Young Girl' },
+                        { question: 'Where did her family hide during the war?', answer: 'In an Amsterdam attic' }
+                    ]
+                }
+            ]
+        };
+
+        // --- GLOBAL VARIABLES (Same as before) ---
+        let currentStory = null;
+        let storyWords = [];
+        let wordIndex = 0;
+        let timerInterval = null;
+        let readingInterval = null;
+        let wordsPerMinute = 0;
+        let isReadingActive = false;
+        let readingPaused = false;
+        let timeElapsedOnPause = 0; 
+        let totalWordsCount = 0; 
+
+        // DOM Element References
+        const $topicSelector = document.getElementById('topic-selector');
+        const $storySelector = document.getElementById('story-selector');
+        const $readingArea = document.getElementById('reading-area');
+        const $storyTitle = document.getElementById('story-title');
+        const $storyText = document.getElementById('story-text');
+        const $timer = document.getElementById('timer');
+        const $startStopButton = document.getElementById('start-stop-reading');
+        const $finishButton = document.getElementById('finish-reading');
+        const $quizContainer = document.getElementById('quiz-container');
+        const $quizQuestions = document.getElementById('quiz-questions');
+        const $submitQuiz = document.getElementById('submit-quiz');
+        const $quizResult = document.getElementById('quiz-result');
+        const $datetimeDisplay = document.getElementById('datetime');
+
+        // --- DATE AND TIME FUNCTION (Uses local time for real-time display) ---
+        function updateDateTime() {
+            const now = new Date();
+            // Formato de fecha en español
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            // Formato de hora de 12 horas (con AM/PM)
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+
+            const formattedDate = now.toLocaleDateString('es-ES', dateOptions);
+            const formattedTime = now.toLocaleTimeString('es-ES', timeOptions);
+            
+            // Usamos "es-ES" para obtener la fecha y hora en español, como se ve en El Salvador y la región
+            $datetimeDisplay.textContent = `${formattedDate} ${formattedTime}`;
+        }
+
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+
+        // --- UTILITIES (Mantenidas sin cambios) ---
+        function populateStorySelector(topicKey) {
+            $storySelector.disabled = false;
+            $storySelector.innerHTML = '<option value="default" disabled selected>Choose a Story</option>';
+
+            if (topicKey && STORIES_DATA[topicKey]) {
+                STORIES_DATA[topicKey].forEach(story => {
+                    const option = document.createElement('option');
+                    option.value = story.id;
+                    option.textContent = story.title;
+                    $storySelector.appendChild(option);
+                });
+            }
+            $readingArea.classList.add('hidden');
+            $finishButton.classList.add('hidden');
+            $startStopButton.disabled = true;
+            $startStopButton.textContent = 'Select Speed';
+        }
+
+        function loadStoryContent(storyId) {
+            const selectedTopic = $topicSelector.value;
+            let foundStory = null;
+            
+            if (selectedTopic && STORIES_DATA[selectedTopic]) {
+                foundStory = STORIES_DATA[selectedTopic].find(story => story.id === storyId);
+            } else {
+                for (const key in STORIES_DATA) {
+                    foundStory = STORIES_DATA[key].find(story => story.id === storyId);
+                    if (foundStory) break;
+                }
+            }
+
+            currentStory = foundStory;
+
+            if (currentStory) {
+                $storyTitle.textContent = currentStory.title;
+                storyWords = currentStory.text.match(/\S+/g) || [];
+                totalWordsCount = storyWords.length;
+                wordIndex = 0;
+                timeElapsedOnPause = 0; 
+                $timer.textContent = '00:00:00'; 
+                
+                const formattedText = currentStory.text
+                                      .replace(/\n\n/g, '</p><p>')
+                                      .replace(/\n/g, '<br>');
+                $storyText.innerHTML = `<p>${formattedText}</p>`;
+
+                $readingArea.classList.remove('hidden');
+                $quizContainer.classList.add('hidden');
+                $finishButton.classList.remove('hidden'); 
+
+                $startStopButton.textContent = 'Select Speed';
+                $startStopButton.disabled = true;
+                $startStopButton.dataset.action = 'start';
+                
+                stopReading();
+                stopTimer();
+
+                document.querySelectorAll('.speed-controls button').forEach(btn => {
+                    btn.style.backgroundColor = ''; 
+                });
+
+                $quizResult.textContent = '';
+            }
+        }
+
+        function formatTime(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = Math.floor(totalSeconds % 60);
+
+            const pad = num => String(num).padStart(2, '0');
+
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        // --- TIMER AND READING LOGIC (Mantenida sin cambios) ---
+
+        function startTimer() {
+            if (timerInterval) return;
+
+            const startTime = Date.now() - timeElapsedOnPause * 1000;
+
+            timerInterval = setInterval(() => {
+                const currentTime = Date.now();
+                timeElapsedOnPause = Math.floor((currentTime - startTime) / 1000); 
+                $timer.textContent = formatTime(timeElapsedOnPause);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        function startReading() {
+            if (!currentStory || isReadingActive || wordsPerMinute === 0) return;
+
+            isReadingActive = true;
+            readingPaused = false;
+            $startStopButton.textContent = 'Pause Reading';
+            $startStopButton.dataset.action = 'pause';
+            $finishButton.disabled = true;
+            
+            startTimer();
+
+            const msPerWord = (60 / wordsPerMinute) * 1000;
+
+            const textToHighlight = currentStory.text
+                .replace(/\n\n/g, '__PARAGRAPH_BREAK__') 
+                .replace(/\n/g, ' ') 
+                .split(/\s+/); 
+
+            readingInterval = setInterval(() => {
+                if (wordIndex < textToHighlight.length) {
+                    
+                    let highlightedText = '';
+                    let tempHtml = '';
+
+                    for (let i = 0; i < textToHighlight.length; i++) {
+                        const word = textToHighlight[i];
+
+                        if (word === '__PARAGRAPH_BREAK__') {
+                            tempHtml += '</p><p>'; 
+                            continue;
+                        }
+
+                        if (i === wordIndex) {
+                            tempHtml += `<span class="highlight">${word}</span> `;
+                        } else {
+                            tempHtml += `${word} `;
+                        }
+                    }
+                    
+                    highlightedText = tempHtml.trim();
+                    
+                    if (!highlightedText.startsWith('<p>')) {
+                        highlightedText = `<p>${highlightedText}</p>`;
+                    }
+                    
+                    highlightedText = highlightedText.replace(/^<p>__PARAGRAPH_BREAK__/, '<p>').replace(/__PARAGRAPH_BREAK__<\/p>$/, '</p>');
+                    
+                    $storyText.innerHTML = highlightedText;
+
+
+                    const highlightSpan = $storyText.querySelector('.highlight');
+                    if (highlightSpan) {
+                         const highlightRect = highlightSpan.getBoundingClientRect();
+                         const container = $storyText;
+                         const containerRect = container.getBoundingClientRect();
+                         
+                         const relativeTop = highlightRect.top - containerRect.top + container.scrollTop;
+
+                         if (relativeTop > container.scrollTop + containerRect.height - 100 || relativeTop < container.scrollTop + 50) {
+                             container.scrollTop = relativeTop - (containerRect.height / 2) + 50; 
+                         }
+                    }
+                    
+                    wordIndex++;
+                } else {
+                    stopReading();
+                    stopTimer(); 
+                    isReadingActive = false;
+                    $startStopButton.textContent = 'Finished';
+                    $startStopButton.disabled = true;
+                    $finishButton.disabled = false;
+                    $finishButton.click(); 
+                }
+            }, msPerWord);
+        }
+
+        function pauseReading() {
+            if (!isReadingActive) return;
+
+            isReadingActive = false;
+            readingPaused = true;
+            clearInterval(readingInterval);
+            readingInterval = null;
+            stopTimer();
+            
+            $startStopButton.textContent = 'Resume Reading';
+            $startStopButton.dataset.action = 'start';
+            $finishButton.disabled = false;
+        }
+
+        function stopReading() {
+            clearInterval(readingInterval);
+            readingInterval = null;
+            isReadingActive = false;
+            readingPaused = false;
+            wordIndex = 0;
+            
+            if (currentStory) {
+                 const formattedText = currentStory.text
+                                      .replace(/\n\n/g, '</p><p>')
+                                      .replace(/\n/g, '<br>');
+                $storyText.innerHTML = `<p>${formattedText}</p>`;
+            } else {
+                $storyText.innerHTML = '<p>Select a topic and a story above to begin.</p>';
+            }
+        }
+
+        function handleStartStop() {
+            if (isReadingActive) {
+                pauseReading();
+            } else {
+                startReading();
+            }
+        }
+
+        // --- QUIZ LOGIC (Mantenida sin cambios) ---
+
+        function generateQuiz() {
+            $quizQuestions.innerHTML = ''; 
+            $quizResult.textContent = ''; 
+
+            if (currentStory && currentStory.quiz) {
+                currentStory.quiz.forEach((q, index) => {
+                    const qDiv = document.createElement('div');
+                    qDiv.className = 'quiz-question';
+                    qDiv.innerHTML = `
+                        <p><strong>Question ${index + 1}:</strong> ${q.question}</p>
+                        <input type="text" id="q${index}" data-answer="${q.answer.toLowerCase().trim()}" placeholder="Type your answer here...">
+                        <span id="feedback${index}" class="feedback-text hidden"></span>
+                    `;
+                    $quizQuestions.appendChild(qDiv);
+                });
+                $quizContainer.classList.remove('hidden');
+                $submitQuiz.textContent = 'Check Results';
+            }
+        }
+
+        function checkQuiz() {
+            if (!currentStory) return;
+
+            let correctAnswers = 0;
+            const totalQuestions = currentStory.quiz.length;
+
+            currentStory.quiz.forEach((q, index) => {
+                const input = document.getElementById(`q${index}`);
+                const feedbackSpan = document.getElementById(`feedback${index}`);
+                
+                const userAnswer = input.value.toLowerCase().trim();
+                const correctAnswer = q.answer.toLowerCase().trim();
+
+                input.style.borderColor = ''; 
+                input.style.backgroundColor = '';
+                feedbackSpan.classList.add('hidden');
+                feedbackSpan.textContent = '';
+
+                if (userAnswer === correctAnswer) {
+                    correctAnswers++;
+                    input.style.borderColor = 'var(--success-color)';
+                    input.style.backgroundColor = '#d4edda'; 
+                } else {
+                    input.style.borderColor = 'var(--error-color)';
+                    input.style.backgroundColor = '#f8d7da'; 
+                    feedbackSpan.textContent = `Incorrect. The correct answer is: "${q.answer}"`;
+                    feedbackSpan.classList.remove('hidden');
+                }
+            });
+
+            const readingTimeMinutes = timeElapsedOnPause / 60;
+            const actualWPM = readingTimeMinutes > 0 ? Math.round(totalWordsCount / readingTimeMinutes) : 0;
+            
+            $quizResult.innerHTML = `
+                <hr>
+                <h4>Exercise Results</h4>
+                <ul>
+                    <li>Quiz Accuracy: <strong>${correctAnswers} out of ${totalQuestions}</strong> (${Math.round((correctAnswers / totalQuestions) * 100)}%)</li>
+                    <li>Reading Time (Timed): <strong>${formatTime(timeElapsedOnPause)}</strong></li>
+                    <li>Story Word Count: <strong>${totalWordsCount}</strong> words</li>
+                    <li>Actual Reading Speed: <strong>${actualWPM}</strong> words per minute (WPM)</li>
+                </ul>
+                <hr>
+            `;
+            $submitQuiz.textContent = 'Re-take Quiz';
+        }
+
+
+        // --- EVENT ASSIGNMENTS (Mantenida sin cambios) ---
+        
+        // 1. Topic Selector
+        $topicSelector.addEventListener('change', (e) => {
+            populateStorySelector(e.target.value);
+        });
+
+        // 2. Story Selector
+        $storySelector.addEventListener('change', (e) => {
+            stopReading();
+            stopTimer();
+
+            loadStoryContent(e.target.value);
+            
+            const selectedSpeedButton = document.querySelector('.speed-controls button[style*="background-color: rgb(255, 152, 0)"]');
+            if (selectedSpeedButton) {
+                $startStopButton.disabled = false;
+                $startStopButton.textContent = 'Start Reading';
+            }
+        });
+
+        // 3. Speed Buttons (WPM)
+        document.querySelectorAll('.speed-controls button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                if (isReadingActive || readingPaused) {
+                    stopReading();
+                    stopTimer();
+                    timeElapsedOnPause = 0; 
+                    $timer.textContent = '00:00:00';
+                }
+                
+                document.querySelectorAll('.speed-controls button').forEach(btn => {
+                    btn.style.backgroundColor = ''; 
+                });
+                
+                e.target.style.backgroundColor = 'var(--secondary-color)'; 
+                
+                wordsPerMinute = parseInt(e.target.dataset.wpm, 10);
+                
+                if (currentStory) {
+                     $startStopButton.disabled = false;
+                     $startStopButton.textContent = 'Start Reading';
+                     $startStopButton.dataset.action = 'start';
+                     $finishButton.disabled = false;
+                }
+            });
+        });
+
+        // 4. Start/Pause Reading Button
+        $startStopButton.addEventListener('click', handleStartStop);
+
+        // 5. Finish Reading & Take Quiz Button
+        $finishButton.addEventListener('click', () => {
+            if (isReadingActive) {
+                pauseReading(); 
+            }
+            
+            if (currentStory) {
+                const formattedText = currentStory.text
+                                      .replace(/\n\n/g, '</p><p>')
+                                      .replace(/\n/g, '<br>');
+                $storyText.innerHTML = `<p>${formattedText}</p>`; 
+                $finishButton.classList.add('hidden');
+                generateQuiz();
+            }
+        });
+
+        // 6. Check Quiz Button
+        $submitQuiz.addEventListener('click', checkQuiz);
+        
+        // Initial loading setup
+        populateStorySelector($topicSelector.value);
+
+    </script>
+</body>
+</html>
